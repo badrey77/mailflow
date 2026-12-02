@@ -1,0 +1,18 @@
+{
+  "name": "MailFlow",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "containerEnv": {
+    "DATA_DIR": "/workspaces/mailflow/app/data",
+    "HOTFOLDER_DIR": "/workspaces/mailflow/hotfolder",
+    "ADMIN_PASSWORD": "admin"
+  },
+  "postCreateCommand": "cd app && npm ci --ignore-scripts",
+  "postStartCommand": "nohup bash -c 'cd /workspaces/mailflow/app && npm start > /tmp/mailflow.log 2>&1' >/dev/null 2>&1 &",
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": { "label": "MailFlow", "onAutoForward": "openBrowser" }
+  },
+  "customizations": {
+    "codespaces": { "openFiles": ["README.md"] }
+  }
+}

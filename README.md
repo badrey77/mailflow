@@ -10,7 +10,11 @@ A small, self-hosted system for incoming mail: paper mail is scanned, a BPMN pro
                          info only ──────────────────────────► Archive to storage
 ```
 
-## Quick start
+## Try it in the browser (GitHub Codespaces)
+
+On the repo page click **Code → Codespaces → Create codespace on main**. After about a minute MailFlow opens in a new tab (port 8080). Sign in as `admin` / `admin` or a demo user (`scan`, `clerk`, `finance`, `hr`, `legal` / `password`). Logs: `tail -f /tmp/mailflow.log`.
+
+## Quick start (Docker)
 
 ```bash
 cp .env.example .env          # set ADMIN_PASSWORD and JWT_SECRET
