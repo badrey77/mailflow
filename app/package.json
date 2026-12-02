@@ -1,0 +1,23 @@
+{
+  "name": "mailflow",
+  "version": "1.0.0",
+  "description": "BPMN-driven incoming mail & document storage",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^13.2.0",
+    "bpmn-engine": "^26.0.6",
+    "bpmn-js": "^18.33.1",
+    "camunda-bpmn-moddle": "^8.0.2",
+    "cookie-parser": "^1.4.7",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
+}

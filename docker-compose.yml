@@ -1,0 +1,24 @@
+name: mailflow
+
+services:
+  app:
+    build: ./app
+    image: mailflow:latest
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-8080}:8080"
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+      HOTFOLDER_DIR: /hotfolder
+    volumes:
+      # database, inbox and archived documents
+      - mailflow-data:/data
+      # scanner drop folder (point your scanners' SMB/FTP target here)
+      - ./hotfolder:/hotfolder
+      # BPMN models and forms: edit, then `docker compose restart app`
+      - ./app/processes:/app/processes:ro
+      - ./app/forms:/app/forms:ro
+
+volumes:
+  mailflow-data:

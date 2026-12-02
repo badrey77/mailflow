@@ -1,0 +1,35 @@
+{
+  "key": "classify",
+  "title": "Classify & index",
+  "description": "Read the scanned document, fill in its index data and decide where it goes next.",
+  "fields": [
+    { "name": "docType", "label": "Document type", "type": "select", "required": true, "document": true,
+      "options": [
+        { "value": "invoice", "label": "Invoice" },
+        { "value": "contract", "label": "Contract" },
+        { "value": "letter", "label": "Letter" },
+        { "value": "official", "label": "Official / authority" },
+        { "value": "hr", "label": "HR / personnel" },
+        { "value": "advertising", "label": "Advertising" },
+        { "value": "other", "label": "Other" }
+      ] },
+    { "name": "sender", "label": "Sender", "type": "text", "required": true, "document": true },
+    { "name": "subject", "label": "Subject", "type": "text", "required": true, "document": true },
+    { "name": "receivedDate", "label": "Received on", "type": "date", "required": true, "document": true, "default": "today" },
+    { "name": "reference", "label": "Sender reference / invoice no.", "type": "text", "document": true },
+    { "name": "tags", "label": "Tags", "type": "text", "document": true, "placeholder": "comma separated" },
+    { "name": "route", "label": "Next step", "type": "radio", "required": true, "route": true,
+      "options": [
+        { "value": "handle", "label": "Needs action — send to a department" },
+        { "value": "archive", "label": "Information only — archive directly" },
+        { "value": "rescan", "label": "Unreadable / incomplete — request rescan" }
+      ] },
+    { "name": "department", "label": "Department", "type": "select", "optionsSource": "departments", "document": true,
+      "showIf": { "route": "handle" }, "requiredIf": { "route": "handle" } },
+    { "name": "priority", "label": "Priority", "type": "select", "document": true, "showIf": { "route": "handle" }, "default": "normal",
+      "options": [ { "value": "low", "label": "Low" }, { "value": "normal", "label": "Normal" }, { "value": "high", "label": "High" } ] },
+    { "name": "rescanReason", "label": "What is wrong with the scan?", "type": "textarea",
+      "showIf": { "route": "rescan" }, "requiredIf": { "route": "rescan" } },
+    { "name": "comment", "label": "Comment", "type": "textarea", "comment": true }
+  ]
+}

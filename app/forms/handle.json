@@ -1,0 +1,22 @@
+{
+  "key": "handle",
+  "title": "Handle mail",
+  "description": "Process the document in your department, record what was done, then send it to storage.",
+  "showVariables": [
+    { "name": "priority", "label": "Priority" },
+    { "name": "returnReason", "label": "Previously returned because" }
+  ],
+  "fields": [
+    { "name": "actionTaken", "label": "Action taken", "type": "textarea", "requiredIf": { "outcome": "done" }, "document": true },
+    { "name": "retentionYears", "label": "Keep for (years)", "type": "select", "document": true, "default": "10", "showIf": { "outcome": "done" },
+      "options": [ { "value": "1", "label": "1 year" }, { "value": "3", "label": "3 years" }, { "value": "6", "label": "6 years" }, { "value": "10", "label": "10 years" }, { "value": "permanent", "label": "Permanent" } ] },
+    { "name": "outcome", "label": "Outcome", "type": "radio", "required": true, "route": true,
+      "options": [
+        { "value": "done", "label": "Done — archive to storage" },
+        { "value": "return", "label": "Not for us — return to the clerk" }
+      ] },
+    { "name": "returnReason", "label": "Why is it not for your department?", "type": "textarea",
+      "showIf": { "outcome": "return" }, "requiredIf": { "outcome": "return" } },
+    { "name": "comment", "label": "Comment", "type": "textarea", "comment": true }
+  ]
+}

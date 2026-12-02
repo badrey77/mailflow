@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:camunda="http://camunda.org/schema/1.0/bpmn"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  id="Definitions_MailIntake"
+                  targetNamespace="http://mailflow.local/bpmn">
+
+  <bpmn:process id="mail_intake" name="Incoming mail" isExecutable="true">
+
+    <bpmn:startEvent id="StartEvent_Scanned" name="Mail scanned">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+
+    <bpmn:userTask id="Task_Classify" name="Classify &amp; index" camunda:candidateGroups="clerk" camunda:formKey="classify">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:incoming>Flow_RescanDone</bpmn:incoming>
+      <bpmn:incoming>Flow_HandledReturn</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:exclusiveGateway id="Gateway_Route" name="Route?">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToRescan</bpmn:outgoing>
+      <bpmn:outgoing>Flow_ToHandle</bpmn:outgoing>
+      <bpmn:outgoing>Flow_ToArchiveDirect</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:userTask id="Task_Rescan" name="Rescan document" camunda:candidateGroups="scanner" camunda:formKey="rescan">
+      <bpmn:incoming>Flow_ToRescan</bpmn:incoming>
+      <bpmn:outgoing>Flow_RescanDone</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:userTask id="Task_Handle" name="Handle mail" camunda:candidateGroups="${department}" camunda:formKey="handle">
+      <bpmn:incoming>Flow_ToHandle</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:exclusiveGateway id="Gateway_Handled" name="Outcome?">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_HandledDone</bpmn:outgoing>
+      <bpmn:outgoing>Flow_HandledReturn</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:serviceTask id="Task_Archive" name="Archive to storage" implementation="${environment.services.archiveDocument}">
+      <bpmn:incoming>Flow_HandledDone</bpmn:incoming>
+      <bpmn:incoming>Flow_ToArchiveDirect</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:endEvent id="EndEvent_Archived" name="Archived">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_Scanned" targetRef="Task_Classify" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_Classify" targetRef="Gateway_Route" />
+    <bpmn:sequenceFlow id="Flow_ToRescan" name="unreadable" sourceRef="Gateway_Route" targetRef="Task_Rescan">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${environment.variables.route_rescan}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_RescanDone" sourceRef="Task_Rescan" targetRef="Task_Classify" />
+    <bpmn:sequenceFlow id="Flow_ToHandle" name="needs action" sourceRef="Gateway_Route" targetRef="Task_Handle">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${environment.variables.route_handle}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_ToArchiveDirect" name="info only" sourceRef="Gateway_Route" targetRef="Task_Archive">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${environment.variables.route_archive}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_Handle" targetRef="Gateway_Handled" />
+    <bpmn:sequenceFlow id="Flow_HandledDone" name="done" sourceRef="Gateway_Handled" targetRef="Task_Archive">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${environment.variables.outcome_done}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_HandledReturn" name="wrong department" sourceRef="Gateway_Handled" targetRef="Task_Classify">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${environment.variables.outcome_return}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_Archive" targetRef="EndEvent_Archived" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="mail_intake">
+      <bpmndi:BPMNShape id="StartEvent_Scanned_di" bpmnElement="StartEvent_Scanned">
+        <dc:Bounds x="152" y="200" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="138" y="243" width="64" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Classify_di" bpmnElement="Task_Classify">
+        <dc:Bounds x="230" y="178" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Route_di" bpmnElement="Gateway_Route" isMarkerVisible="true">
+        <dc:Bounds x="385" y="193" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="340" y="250" width="40" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Rescan_di" bpmnElement="Task_Rescan">
+        <dc:Bounds x="360" y="50" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Handle_di" bpmnElement="Task_Handle">
+        <dc:Bounds x="500" y="178" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Handled_di" bpmnElement="Gateway_Handled" isMarkerVisible="true">
+        <dc:Bounds x="655" y="193" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="652" y="250" width="56" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Archive_di" bpmnElement="Task_Archive">
+        <dc:Bounds x="770" y="178" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Archived_di" bpmnElement="EndEvent_Archived">
+        <dc:Bounds x="932" y="200" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="926" y="243" width="48" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="188" y="218" /><di:waypoint x="230" y="218" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="330" y="218" /><di:waypoint x="385" y="218" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToRescan_di" bpmnElement="Flow_ToRescan">
+        <di:waypoint x="410" y="193" /><di:waypoint x="410" y="130" />
+        <bpmndi:BPMNLabel><dc:Bounds x="418" y="150" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_RescanDone_di" bpmnElement="Flow_RescanDone">
+        <di:waypoint x="360" y="90" /><di:waypoint x="300" y="90" /><di:waypoint x="300" y="178" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToHandle_di" bpmnElement="Flow_ToHandle">
+        <di:waypoint x="435" y="218" /><di:waypoint x="500" y="218" />
+        <bpmndi:BPMNLabel><dc:Bounds x="433" y="186" width="66" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToArchiveDirect_di" bpmnElement="Flow_ToArchiveDirect">
+        <di:waypoint x="410" y="243" /><di:waypoint x="410" y="320" /><di:waypoint x="820" y="320" /><di:waypoint x="820" y="258" />
+        <bpmndi:BPMNLabel><dc:Bounds x="590" y="302" width="44" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="600" y="218" /><di:waypoint x="655" y="218" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_HandledDone_di" bpmnElement="Flow_HandledDone">
+        <di:waypoint x="705" y="218" /><di:waypoint x="770" y="218" />
+        <bpmndi:BPMNLabel><dc:Bounds x="725" y="200" width="26" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_HandledReturn_di" bpmnElement="Flow_HandledReturn">
+        <di:waypoint x="680" y="193" /><di:waypoint x="680" y="20" /><di:waypoint x="260" y="20" /><di:waypoint x="260" y="178" />
+        <bpmndi:BPMNLabel><dc:Bounds x="520" y="2" width="90" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <di:waypoint x="870" y="218" /><di:waypoint x="932" y="218" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

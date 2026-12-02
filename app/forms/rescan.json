@@ -1,0 +1,10 @@
+{
+  "key": "rescan",
+  "title": "Rescan document",
+  "description": "The clerk could not process this scan. Find the paper original, scan it again and upload the new file.",
+  "showVariables": [ { "name": "rescanReason", "label": "Reason given by the clerk" } ],
+  "fields": [
+    { "name": "file", "label": "New scan", "type": "file", "required": true, "replacesDocument": true },
+    { "name": "comment", "label": "Comment", "type": "textarea", "comment": true }
+  ]
+}
